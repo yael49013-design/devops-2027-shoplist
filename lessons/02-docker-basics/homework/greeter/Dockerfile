@@ -1,12 +1,20 @@
-FROM python:3.12-slim  .#image של הגרסא המדדויקת.
+# משתמשים בגרסת Python מסוימת ולא בתגית latest.
+FROM python:3.11-slim
 
-WORKDIR /app           .# ניתוב של התיקייה.
+# מגדירים את תיקיית העבודה בתוך ה-container.
+WORKDIR /app
 
-COPY requirements.txt . .# העתקת קבצי הספריות.
-RUN pip install --no-cache-dir -r requirements.txt #. הרצה של ההתקנות
+# מעתיקים תחילה את רשימת התלויות כדי לאפשר שימוש ב-layer cache.
+COPY requirements.txt .
 
-COPY app.py .  .# העתקת הקוד.
+# מתקינים את התלויות הדרושות לאפליקציה.
+RUN pip install --no-cache-dir --trusted-host pypi.org --trusted-host files.pythonhosted.org -r requirements.txt
 
-EXPOSE 8000    .# שיוך לפורט המתאים.
+# מעתיקים את קובץ האפליקציה אחרי התקנת התלויות.
+COPY app.py .
 
-CMD ["python", "app.py"] .#פקודה שתפעיל את האפליקצייה.
+# מתעדים שהשרת מאזין בפורט 8000 בתוך ה-container.
+EXPOSE 8000
+
+# מפעילים את שרת Flask בצורת exec.
+CMD ["python", "app.py"]
