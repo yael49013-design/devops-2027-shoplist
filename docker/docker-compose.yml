@@ -1,5 +1,5 @@
 services:
-  
+  # מסד הנתונים שומר את המוצרים ומוכן לפני שה-backend מתחבר אליו.
   postgres:
     image: postgres:15-alpine
     environment:
@@ -8,13 +8,14 @@ services:
       POSTGRES_PASSWORD: shoppass
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      - ../sql/:/docker-entrypoint-initdb.d/
+      - ../sql/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U shopuser -d shoplist"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  # ה-backend מקבל בקשות מהאתר ומדבר עם מסד הנתונים.
   backend:
     build:
       context: ../app/backend
@@ -27,22 +28,20 @@ services:
       postgres:
         condition: service_healthy
 
-
-
+  # שירות הסטטיסטיקה מבקש נתונים מה-backend.
   stats:
     build:
       context: ../app/stats
     environment:
       BACKEND_URL: http://backend:5000
-     
     depends_on:
       - backend
 
-  
-  
+  # האתר נבנה בקובץ הרב-שלבי ומעביר בקשות ל-backend ול-stats.
   frontend:
     build:
       context: ../app/frontend
+      dockerfile: Dockerfile.multistage
     ports:
       - "8080:80"
     depends_on:
