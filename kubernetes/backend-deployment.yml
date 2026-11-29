@@ -1,11 +1,11 @@
-# backend-deployment.yml - the image we built, with passwords from the Secret
+# backend-deployment.yml - backend with passwords from the Secret and address from ConfigMap
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend
   namespace: shoplist
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: backend
@@ -20,7 +20,10 @@ spec:
           imagePullPolicy: Never
           env:
             - name: DB_HOST
-              value: postgres
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: DB_HOST
             - name: DB_NAME
               valueFrom:
                 secretKeyRef:
