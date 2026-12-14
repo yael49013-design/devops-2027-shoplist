@@ -12,7 +12,7 @@ stats:
     tag: e213f44
 
 frontend:
-  nodePort: 30082
+  nodePort: 30080
   image:
     repository: ghcr.io/yael49013-design/shoplist-frontend
     tag: e213f44
