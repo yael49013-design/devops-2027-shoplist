@@ -1,9 +1,13 @@
-# CI for ShopList: syntax checks and Helm chart validation.
+# .github/workflows/ci.yml - ShopList CI and image publishing
 name: ShopList CI
 
 on:
   push:
     branches: [main]
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   test:
@@ -23,3 +27,32 @@ jobs:
 
       - name: Chart - helm lint
         run: helm lint helm/shoplist
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, stats, frontend]
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Set image name and tag
+        run: |
+          echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+          echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build image
+        run: |
+          IMAGE="ghcr.io/$OWNER/shoplist-${{ matrix.service }}"
+          docker build -t "$IMAGE:$TAG" -t "$IMAGE:latest" "app/${{ matrix.service }}"
+
+      - name: Push image
+        run: |
+          IMAGE="ghcr.io/$OWNER/shoplist-${{ matrix.service }}"
+          docker push "$IMAGE:$TAG"
+          docker push "$IMAGE:latest"
