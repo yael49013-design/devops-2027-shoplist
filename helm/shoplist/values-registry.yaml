@@ -4,15 +4,15 @@ imagePullPolicy: IfNotPresent
 backend:
   image:
     repository: ghcr.io/yael49013-design/shoplist-backend
-    tag: e213f44
+    tag: 6d6aae0
 
 stats:
   image:
     repository: ghcr.io/yael49013-design/shoplist-stats
-    tag: e213f44
+    tag: 6d6aae0
 
 frontend:
   nodePort: 30080
   image:
     repository: ghcr.io/yael49013-design/shoplist-frontend
-    tag: e213f44
+    tag: 6d6aae0
