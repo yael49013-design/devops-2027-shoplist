@@ -74,6 +74,10 @@ Browser → frontend (Nginx :80) → backend (Flask :5000) → postgres (Postgre
 
 בכל תיקיית שיעור יש `README.md`, ואחריו מדריך ותרגילים. החומר של כל שיעור עולה לריפו לקראת השיעור.
 
+### מדריך מזורז ל-JavaScript
+
+למי שרוצה ללמוד JavaScript מהיסודות ועד נושאים מעשיים כמו Promises, ‏Node.js ובדיקות: [קורס מזורז ב-JavaScript](lessons/javascript-quickstart.md).
+
 ## מבנה הריפו
 
 בהתחלה יש בריפו רק את הקוד של האפליקציה. את כל השאר כותבות בעצמכן במהלך הקורס.
